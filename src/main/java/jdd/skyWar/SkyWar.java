@@ -4,7 +4,6 @@ import jdd.skyWar.Command.SkyBattleCommand;
 import jdd.skyWar.Game.GameManager;
 import jdd.skyWar.Game.GameState;
 import jdd.skyWar.InitialListener.JoinListener;
-import jdd.skyWar.playerEvent.MyfirstListener;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
