@@ -1,0 +1,15 @@
+islands:
+  1:
+    world: world
+    x: -110
+    y: 70
+    z: 70
+    yaw: 0
+    pitch: 0
+  2:
+    world: world
+    x: -100
+    y: 80
+    z: 100
+    yaw: 0
+    pitch: 0
