@@ -1,36 +1,68 @@
 package jdd.skyWar;
 
 import jdd.skyWar.Command.SkyBattleCommand;
+import jdd.skyWar.GameConfig.*;
+import jdd.skyWar.Game.Game;
+import jdd.skyWar.Game.GameConfiguration;
 import jdd.skyWar.Game.GameManager;
-import jdd.skyWar.Game.GameState;
-import jdd.skyWar.InitialListener.JoinListener;
-import org.bukkit.Bukkit;
+import jdd.skyWar.Game.GameMap;
+import jdd.skyWar.InitialListener.GameListeners;
+import jdd.skyWar.InitialListener.LobbyListeners;
+import org.bukkit.configuration.serialization.ConfigurationSerialization;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public final class SkyWar extends JavaPlugin implements Listener {
-    private GameManager gameManager;
+import java.util.HashMap;
+
+public final class SkyWar extends JavaPlugin {
+
+    private static SkyWar instance;
+
+    public static final HashMap<Player, GameMap> viewingMaps = new HashMap<>();
+
+    @Override
+    public void onLoad() {
+        instance = this;
+    }
+
     @Override
     public void onEnable() {
-        saveDefaultConfig();
-        Bukkit.getPluginManager().registerEvents(
-                new JoinListener(),
-                this
-        );
-        getCommand("sb").setExecutor(new SkyBattleCommand(gameManager));
+        ConfigurationSerialization.registerClass(GameConfiguration.class);
+        loadConfigs();
+        GameConfigurationManager.init();
+        KillMessagesConfig.init();
+        MessagesConfig.init();
+        LevelsConfig.init();
+        LootItemsConfig.init();
+        MapConfig.init();
+        PlayerConfig.init();
+        PluginConfigManager.init();
+        GameManager gameManager = new GameManager();
 
+        getServer().getPluginManager().registerEvents(new GameListeners(gameManager), this);
+        getServer().getPluginManager().registerEvents(new LobbyListeners(), this);
+        getCommand("sb").setExecutor(new SkyBattleCommand(gameManager));
     }
-    public GameManager getGameManager() {
-        return gameManager;
+
+    public static SkyWar getInstance(){
+        return instance;
     }
+
     @Override
     public void onDisable() {
-
+        GameManager.games.values().forEach(Game::deleteGame);
+        viewingMaps.values().forEach(GameMap::unload);
     }
+
+    public static void loadConfigs(){
+        PluginConfigManager.load();
+        GameConfigurationManager.load();
+        LootItemsConfig.load();
+        MapConfig.load();
+        PlayerConfig.load();
+        KillMessagesConfig.load();
+        MessagesConfig.load();
+        LevelsConfig.load();
+    }
+
 }

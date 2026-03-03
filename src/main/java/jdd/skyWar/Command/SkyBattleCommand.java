@@ -1,13 +1,17 @@
 package jdd.skyWar.Command;
 
+import jdd.skyWar.Game.Game;
+import jdd.skyWar.Game.GameConfiguration;
+import jdd.skyWar.Game.GameJoinHandler;
 import jdd.skyWar.Game.GameManager;
+import jdd.skyWar.GameConfig.GameConfigurationManager;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 public class SkyBattleCommand implements CommandExecutor {
-    private GameManager gameManager;
+    private final GameManager gameManager;
     public SkyBattleCommand(GameManager gameManager){
         this.gameManager = gameManager;
     }
@@ -23,15 +27,10 @@ public class SkyBattleCommand implements CommandExecutor {
             return true;
         }
         if (args.length==0||!args[0].equalsIgnoreCase("join")){
-            sender.sendMessage("/sb join");
+            sender.sendMessage("/sb join MODEL1");
             return true;
         }
-        boolean result = gameManager.addPlayer(player);
-        if (!result){
-            player.sendMessage("加入失败");
-            return true;
-        }
-        player.sendMessage("您已加入空岛战争！");
+        GameJoinHandler.joinGame(player, GameConfigurationManager.getGameConfiguration(args[1]), gameManager);
         return true;
     }
 }

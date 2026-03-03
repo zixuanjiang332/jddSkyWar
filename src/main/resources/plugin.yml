@@ -6,4 +6,6 @@ description: balbala
 commands:
   sb:
     description: 通过该指令进入游戏
-    usage: /sb join
+    usage: /sb join MODEL1
+softdepend:
+  - PlaceholderAPI

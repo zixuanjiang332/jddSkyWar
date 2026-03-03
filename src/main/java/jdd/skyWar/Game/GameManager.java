@@ -1,87 +1,104 @@
 package jdd.skyWar.Game;
 
-import jdd.skyWar.Island.Island;
-import org.bukkit.GameMode;
+import jdd.skyWar.GameConfig.MapConfig;
+import jdd.skyWar.GameConfig.PluginConfigManager;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.World;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 
 import java.util.*;
 
 public class GameManager {
-    private final JavaPlugin plugin;
-    private GameState state=GameState.WAITING;//创建一个游戏状态
-    private Map<UUID,GamePlayer> players = new HashMap<>();//创建一个玩家列表
-    private List<Island> Islands = new ArrayList<>();//创建一个岛列表
-    public GameManager(JavaPlugin plugin){
-        this.plugin = plugin;
-        loadIslands();
-    }
-    private void loadIslands(){
-        ConfigurationSection Section = plugin.getConfig().getConfigurationSection("islands");//获取idlands配置文件
-        if (Section==null){
-            plugin.getLogger().warning("没有找到岛配置文件");
-            return ;
+    public static final HashMap<String, Game> games = new HashMap<>();
+    private final HashMap<Player, PlayerSession> playerSessions = new HashMap<>();
+    private static Team spectators;
+
+    public GameManager() {
+        Scoreboard scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
+        spectators = scoreboard.getTeam("spectators");
+
+        if (spectators == null) {
+            spectators = scoreboard.registerNewTeam("spectators");
         }
-        for (String key : Section.getKeys(false)) {
-            String worldname = Section.getString(key+".world");
-            double x= Section.getDouble(key+".x");
-            double y= Section.getDouble(key+".y");
-            double z = Section.getDouble(key+".z");
-            float yaw = (float) Section.getDouble(key+".yaw");
-            float pitch = (float) Section.getDouble(key+".pitch");
-            World world = plugin.getServer().getWorld(worldname);
-            if (world==null){
-                plugin.getLogger().warning("没有找到"+worldname+"世界");
-            }
-            Location spawn = new Location(world,x,y,z,yaw,pitch);
-            Island island = new Island(Integer.parseInt( key),spawn);
-            Islands.add(island);
+        spectators.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
+        spectators.setCanSeeFriendlyInvisibles(true);
+        spectators.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+    }
+
+    public Game createGame(GameConfiguration gameSettings){
+        List<String> maps = getValidMaps(gameSettings.getAllowedMapIDs());
+        if (maps.isEmpty())
+            return null;
+
+        GameMap map = new GameMap(maps.get(new Random().nextInt(maps.size())));
+        Game game = new Game(gameSettings, this,map);
+
+        games.put(game.getId(), game);
+
+        return game;
+    }
+
+    public PlayerSession getPlayerSession(Player player){
+        return playerSessions.get(player);
+    }
+
+    public PlayerSession createPlayerSession(Player player, Game game){
+        if (getPlayerSession(player)!=null)
+            return null;
+        return playerSessions.put(player, new PlayerSession(player, game));
+    }
+
+    public void deletePlayerSession(Player player){
+        if (getPlayerSession(player)!=null){
+            playerSessions.remove(player);
         }
-        plugin.getLogger().info("成功加载"+Islands.size()+"个岛");
-    }
-    public GameState getState(){
-        return state;
-    }
-    public boolean isInGame(Player player){
-            return players.containsKey(player.getUniqueId());
-    }
-    private void preparePlayer(Player player) {
 
-        player.getInventory().clear(); // 清空背包
-        player.setGameMode(GameMode.SURVIVAL); // 生存模式
-        player.setHealth(20.0);
-        player.setFoodLevel(20);
-        player.setExp(0);
-        player.setLevel(0);
-
-        // 给基础物资（先简单）
-        player.getInventory().addItem(
-                new ItemStack(Material.WOODEN_SWORD)
-        );
-
-        player.getInventory().addItem(
-                new ItemStack(Material.OAK_PLANKS, 32)
-        );
     }
-    public boolean addPlayer(Player player){
-        if (state!=GameState.WAITING)return false;//判断游戏状态
-        if(isInGame( player))return false;//判断玩家是否在游戏内
-        Island island = Islands.stream()
-                .filter(Island -> !Island.isOccupied())
-                .findFirst()
-                .orElse(null);//获取一个没有被占用的岛
-        if (island==null)return false;//判断是否获取到岛
-        island.setOccupied(true);
-        GamePlayer gp = new GamePlayer(player.getUniqueId());
-        gp.setIsland(island);
-        players.put(player.getUniqueId(),gp);
-        player.teleport(island.getSpawn());
-        preparePlayer(player);
-        return true;
+
+    public boolean hasActiveSession(Player player){
+        return getPlayerSession(player)!=null;
+    }
+
+    public HashMap<String, Game> getGames(){return games;}
+
+    public HashMap<Player, PlayerSession> getPlayerSessions(){return playerSessions;}
+
+    public Location getLobbyLocation(){
+        return PluginConfigManager.getLobbyLocation();
+    }
+
+    public static String generateID(){
+        String uuid = UUID.randomUUID().toString().substring(0, 5);
+        return "sw" + uuid;
+    }
+
+    public static List<String> getValidMaps(String[] tags){
+        List<String> maps = MapConfig.getMaps();
+        return maps.stream().filter(map -> Arrays.stream(tags).toList().contains(MapConfig.getID(map))).toList();
+    }
+
+    public static Team getSpectatorTeam(){
+        return spectators;
+    }
+
+    public static int getPlayerCount(String configuration){
+        int count = 0;
+        for (Game game : games.values()) {
+            if (game.getGameConfiguration().getName().equals(configuration))
+                count+=game.getPlayerCount();
+        }
+        return count;
+    }
+
+    public static int getPlayerCount(){
+        int count = 0;
+        for (Game game : games.values()){
+            count+=game.getPlayerCount();
+        }
+        return count;
     }
 }
+
+
