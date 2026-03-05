@@ -7,13 +7,13 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.command.CommandSender;
 
 public enum Message {
-    KILL_MESSAGE("<red>{player} <gray>干死了 <red>{target}"),
-    PLAYER_ONLY_COMMAND("<red>Only players can execute this command"),
-    NO_COMMAND_PERMISSION("<red>You do not have permission to execute this command"),
-    INVALID_USAGE("<red>Invalid usage. Usage: <usage>"),
-    COMMAND_NOT_FOUND("<red>Command not found. Use /skywarsplus help <command>"),
-    COMMAND_NOT_ALLOWED_IN_GAME("<red>You can't use this command during a game"),
-    COMMAND_ONLY_IN_GAME("<red>You must be in a game to use this command"),
+    KILL_MESSAGE("<red><player> <gray>击败了 <red><target>"),
+    PLAYER_ONLY_COMMAND("<red>只有玩家可以执行此命令"),
+    NO_COMMAND_PERMISSION("<red>你没有权限执行此命令"),
+    INVALID_USAGE("<red>未知命令"),
+    COMMAND_NOT_FOUND("<red>未发现命令 "),
+    COMMAND_NOT_ALLOWED_IN_GAME("<red>你无法在游戏进行时使用此命令"),
+    COMMAND_ONLY_IN_GAME("<red>你必须在游戏内使用此命令"),
     PLAYER_JOINED_GAME(MessagesConfig.getMessage("player-joined-game")),
     PLAYER_LEFT_GAME(MessagesConfig.getMessage("player-left-game")),
     PLAYER_QUIT_GAME(MessagesConfig.getMessage("player-quit-game")),

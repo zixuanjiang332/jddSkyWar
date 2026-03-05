@@ -23,6 +23,9 @@ public class MapConfig {
     public static void load(){
         config = YamlConfiguration.loadConfiguration(file);
     }
+    public static YamlConfiguration getMapConfig(){
+        return config;
+    }
 
     public static void save(){
         try {

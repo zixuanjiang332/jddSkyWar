@@ -1,12 +1,14 @@
 package jdd.skyWar.Game;
 
 import jdd.skyWar.GameConfig.LootItemsConfig;
+import jdd.skyWar.GameConfig.MapConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Chest;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -16,22 +18,21 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class ChestManager implements Listener {
     private  final GameMap map;
     private final Game game;
     private final World world;
+    private final YamlConfiguration config;
     private final Set<Location> defaultNormalChestLocations = new HashSet<>();
     private final Set<Location> defaultOPChestLocations = new HashSet<>();
     private final Set<Location> playerPlacedChestLocations = new HashSet<>();
     private final Set<Location> openedChests = new HashSet<>();
     private final List<LootItem> normalChestItems = new ArrayList<>();
     private final List<LootItem> opChestItems = new ArrayList<>();
+    private final Map<Location, List<Integer>> islandGroups = new HashMap<>();
 
     public ChestManager(Game game) {
         this.game = game;
@@ -40,7 +41,7 @@ public class ChestManager implements Listener {
         this.defaultOPChestLocations.addAll(map.getOPChestLocations());
         ConfigurationSection normalChestItemsSection = LootItemsConfig.getNormalChestItemsSection();
         ConfigurationSection opChestItemsSection = LootItemsConfig.getOPChestItemsSection();
-
+        this.config = MapConfig.getMapConfig();
         if (normalChestItemsSection==null || opChestItemsSection==null)
             Bukkit.getLogger().severe("设置填充物品");
 
@@ -86,59 +87,85 @@ public class ChestManager implements Listener {
             checkChest(chest);
 
     }
+    public Map<Location, List<Integer>> getIslandGroups() {
 
-    public void fill(Inventory inventory, boolean isOpChest){
-        inventory.clear();
-
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        Set<LootItem> normalUsedItems = new HashSet<>();
-        Set<LootItem> opUsedItems = new HashSet<>();
-        int normalMaxArmor = game.getGameConfiguration().getMaxArmorPiecesNormalChest();
-        int OPMaxArmor = game.getGameConfiguration().getMaxArmorPiecesOPChest();
-        int normalArmorPieceCount = 0;
-        int opArmorPieceCount = 0;
-
-        for (int slotIndex = 0; slotIndex < inventory.getSize(); slotIndex++) {
-            LootItem randomItem = normalChestItems.get(random.nextInt(normalChestItems.size()));
-            boolean isArmor = false;
-
-            if (isOpChest)
-                randomItem = opChestItems.get(random.nextInt(opChestItems.size()));
-
-            if (!isOpChest) {
-                if (normalUsedItems.contains(randomItem)) continue;
-
-                String type = randomItem.make(random).getType().name();
-                if (type.endsWith("_HELMET") || type.endsWith("_CHESTPLATE") || type.endsWith("_LEGGINGS") || type.endsWith("_BOOTS"))
-                    isArmor = true;
-
-                if (isArmor){
-                    if (normalArmorPieceCount == normalMaxArmor) continue;
-                    normalArmorPieceCount++;
-                }
-
-                normalUsedItems.add(randomItem);
-            } else{
-                if (opUsedItems.contains(randomItem)) continue;
-                opUsedItems.add(randomItem);
-
-                String type = randomItem.make(random).getType().name();
-                if (type.endsWith("_HELMET") || type.endsWith("_CHESTPLATE") || type.endsWith("_LEGGINGS") || type.endsWith("_BOOTS"))
-                    isArmor = true;
-
-                if (isArmor){
-                    if (opArmorPieceCount == OPMaxArmor) continue;
-                    opArmorPieceCount++;
-                }
-            }
-
-
-            if (randomItem.shouldFill(random)){
-                ItemStack itemStack = randomItem.make(random);
-                inventory.setItem(slotIndex, itemStack);
-            }
-
+        ConfigurationSection teamsSection = config.getConfigurationSection("test-map.teams");
+        for (String teamKey : teamsSection.getKeys(false)) {
+            List<Double> spawnCoords = teamsSection.getDoubleList(teamKey + ".spawn");
+            Location spawnLoc = new Location(world, spawnCoords.get(0), spawnCoords.get(1), spawnCoords.get(2));
+            List<Integer> chestsList = teamsSection.getIntegerList(teamKey + ".chests");
+            islandGroups.put(spawnLoc, chestsList);
         }
+        return islandGroups;
+    }
+    public void fill(Inventory inventory, String cateGory){
+        inventory.clear();
+        if (cateGory.equals("normal")){
+            List<ItemStack> finalLoot = new ArrayList<>();
+            ThreadLocalRandom random = ThreadLocalRandom.current();
+
+            // --- 1. 必然出现的武器 (随机材质) ---
+            finalLoot.add(pullFromCategory("sword", cateGory));
+            finalLoot.add(pullFromCategory("axe", cateGory));
+            finalLoot.add(pullFromCategory("pickaxe", cateGory));
+            // --- 2. 必然出现的防具 (保底 3 件，部位不重复，材质随机) ---
+            List<String> armorTypes = new ArrayList<>(List.of(
+                    "helmet","chestplate","leggings","boots"
+            ));
+            Collections.shuffle(armorTypes);
+            for (int i = 0; i < 3; i++) { // 保证给 3 个部位
+                finalLoot.add(pullFromCategory(armorTypes.get(i), cateGory));
+            }
+
+            // --- 3. 必然出现的方块 (1-2 组) ---
+            finalLoot.add(pullFromCategory("blocks", cateGory));
+
+            // --- 4. 填充剩余随机池 (杂项/消耗品) ---
+            int extraCount = 8 + random.nextInt(5); // 额外随机给 8-12 件
+            for (int i = 0; i < extraCount; i++) {
+                finalLoot.add(pullFromCategory("random", cateGory));
+            }
+        }
+    }
+
+    public ItemStack pullFromCategory(String category, String cateGory) {
+        ConfigurationSection section = config.getConfigurationSection("loot-items." + category + "." + cateGory);
+        if (section == null || section.getKeys(false).isEmpty()) {
+            return new ItemStack(Material.AIR);
+        }
+
+        // 1. 计算总权重
+        double totalWeight = 0;
+        for (String key : section.getKeys(false)) {
+            totalWeight += section.getDouble(key + ".chance");
+        }
+
+        // 2. 生成 0.0 到 totalWeight 之间的随机数
+        double randomValue = ThreadLocalRandom.current().nextDouble() * totalWeight;
+
+        // 3. 遍历区间查找落在哪个范围内
+        double cumulativeWeight = 0;
+        for (String key : section.getKeys(false)) {
+            cumulativeWeight += section.getDouble(key + ".chance");
+
+            if (randomValue <= cumulativeWeight) {
+                // 命中该物品
+                ItemStack item = section.getItemStack(key + ".item-stack").clone();
+
+                // 4. 计算随机数量范围 [min, max]
+                int min = section.getInt(key + ".min-amount", 1);
+                int max = section.getInt(key + ".max-amount", min);
+
+                if (max > min) {
+                    item.setAmount(ThreadLocalRandom.current().nextInt(min, max + 1));
+                } else {
+                    item.setAmount(min);
+                }
+
+                return item;
+            }
+        }
+        return new ItemStack(Material.AIR);
     }
 
     public void markAsOpened(Location location){

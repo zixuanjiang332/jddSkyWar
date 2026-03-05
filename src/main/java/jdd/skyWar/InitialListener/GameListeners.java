@@ -111,16 +111,16 @@ public class GameListeners implements Listener {
             }
 
             if (game.isActive()){
-               // PlayerConfig.addDeath(player, game.getGameConfiguration());
+                PlayerConfig.addDeath(player, game.getGameConfiguration());
 
                 Player killer = player.getKiller();
                 if (killer!=null){
-                   // PlayerConfig.addKill(killer, game.getGameConfiguration());
+                    PlayerConfig.addKill(killer, game.getGameConfiguration());
                     game.addKill(killer);
                     game.getGameScoreboard().updateKills(player);
                     gameManager.getPlayerSession(player.getKiller()).addKill();
 
-                    /*String key = "default";
+                    String key = "default";
                     if (!Objects.equals(key, "null"))
                         game.broadcastMessage(KillMessagesConfig.getMessage(key, killer.getName(), player.getName()));
                     else
@@ -128,10 +128,10 @@ public class GameListeners implements Listener {
 
                     PlayerUtils.addXp(killer, game.getGameConfiguration().getXpPerKill(), Message.KILL_XP_GAINED);
                 } else
-                    game.broadcastMessage(event.deathMessage());*/
+                    game.broadcastMessage(event.deathMessage());
                     game.broadcastMessage(Message.KILL_MESSAGE.setPlaceholders(
                             Placeholder.unparsed("killer", killer.getName()),
-                            Placeholder.unparsed("victim", player.getName())
+                            Placeholder.unparsed("target", player.getName())
                     ));
                 }
                 game.playerDie(player);
@@ -140,8 +140,6 @@ public class GameListeners implements Listener {
             }else
                 event.setCancelled(true);
         }
-    }
-
     @EventHandler
     public void onPlayerRespawn(PlayerRespawnEvent event){
         Player player = event.getPlayer();

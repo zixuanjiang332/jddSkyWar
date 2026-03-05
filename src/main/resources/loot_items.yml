@@ -1,4 +1,101 @@
 loot-items:
+  sword:
+    normal:
+      '0': { chance: 0.6, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: STONE_SWORD } }
+      '1': { chance: 0.3, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_SWORD } }
+      '2': # 金剑：耐久低但附魔高
+        chance: 0.1
+        item-stack:
+          ==: org.bukkit.inventory.ItemStack
+          v: 4189
+          type: GOLDEN_SWORD
+          meta:
+            ==: ItemMeta
+            enchants: { minecraft:sharpness: 2 }
+    middle:
+      '0': { chance: 0.5, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_SWORD, meta: { enchants: { minecraft:sharpness: 1 } } } }
+      '1': { chance: 0.2, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: DIAMOND_SWORD } }
+    op:
+      '0': { chance: 0.4, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: DIAMOND_SWORD, meta: { enchants: { minecraft:sharpness: 2, minecraft:fire_aspect: 1 } } } }
+      '1': { chance: 0.1, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: NETHERITE_SWORD } }
+
+    # --- 斧头类 (AXE) - 既是武器也是工具 ---
+  axe:
+      normal:
+        '0': { chance: 0.5, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: STONE_AXE } }
+        '1': { chance: 0.5, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_AXE } }
+      middle:
+        '0': { chance: 0.4, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_AXE, meta: { enchants: { minecraft:efficiency: 2, minecraft:sharpness: 1 } } } }
+      op:
+        '0': { chance: 0.3, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: DIAMOND_AXE, meta: { enchants: { minecraft:sharpness: 2, minecraft:efficiency: 3 } } } }
+
+    # --- 稿子类 (PICKAXE) ---
+  pickaxe:
+      normal:
+        '0': { chance: 0.6, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: STONE_PICKAXE } }
+        '1': { chance: 0.4, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_PICKAXE } }
+      middle:
+        '0': { chance: 0.4, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_PICKAXE, meta: { enchants: { minecraft:efficiency: 2 } } } }
+      op:
+        '0': { chance: 0.3, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: DIAMOND_PICKAXE, meta: { enchants: { minecraft:efficiency: 4, minecraft:fortune: 2 } } } }
+
+    # --- 方块类 (BLOCKS) ---
+  blocks:
+      normal:
+        '0': { chance: 1.0, min-amount: 64, max-amount: 64, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: OAK_PLANKS, amount: 64 } }
+        '1': { chance: 0.8, min-amount: 64, max-amount: 64, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: COBBLESTONE, amount: 64 } }
+      middle:
+        '0': { chance: 1.0, min-amount: 64, max-amount: 64, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: STONE_BRICKS, amount: 64 } }
+        '1': { chance: 0.5, min-amount: 32, max-amount: 32, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: GLASS, amount: 32 } }
+      op:
+        '0': { chance: 0.3, min-amount: 8, max-amount: 12, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: OBSIDIAN, amount: 8 } }
+        '1': { chance: 1.0, min-amount: 64, max-amount: 64, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: DEEPSLATE_BRICKS, amount: 64 } }
+      # --- 头盔 (HELMET) ---
+  helmet:
+        normal:
+          '0': { chance: 0.5, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: LEATHER_HELMET } }
+          '1': { chance: 0.3, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: GOLDEN_HELMET } }
+          '2': { chance: 0.2, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: CHAINMAIL_HELMET } }
+        middle:
+          '0': { chance: 0.5, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: CHAINMAIL_HELMET, meta: { enchants: { minecraft:protection: 1 } } } }
+          '1': { chance: 0.4, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_HELMET } }
+        op:
+          '0': { chance: 0.4, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: DIAMOND_HELMET, meta: { enchants: { minecraft:protection: 2 } } } }
+          '1': { chance: 0.1, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: NETHERITE_HELMET } }
+
+      # --- 胸甲 (CHESTPLATE) ---
+  chestplate:
+        normal:
+          '0': { chance: 0.5, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: LEATHER_CHESTPLATE } }
+          '1': { chance: 0.4, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: CHAINMAIL_CHESTPLATE } }
+        middle:
+          '0': { chance: 0.5, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: CHAINMAIL_CHESTPLATE, meta: { enchants: { minecraft:protection: 2 } } } }
+          '1': { chance: 0.4, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_CHESTPLATE } }
+        op:
+          '0': { chance: 0.4, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: DIAMOND_CHESTPLATE, meta: { enchants: { minecraft:protection: 2 } } } }
+          '1': { chance: 0.2, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_CHESTPLATE, meta: { enchants: { minecraft:protection: 4 } } } }
+
+      # --- 护腿 (LEGGINGS) ---
+  leggings:
+        normal:
+          '0': { chance: 0.6, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: LEATHER_LEGGINGS } }
+          '1': { chance: 0.3, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: CHAINMAIL_LEGGINGS } }
+        middle:
+          '0': { chance: 0.5, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_LEGGINGS } }
+          '1': { chance: 0.3, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: GOLDEN_LEGGINGS, meta: { enchants: { minecraft:protection: 3 } } } }
+        op:
+          '0': { chance: 0.6, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: DIAMOND_LEGGINGS, meta: { enchants: { minecraft:protection: 2 } } } }
+          '1': { chance: 0.1, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: NETHERITE_LEGGINGS } }
+
+      # --- 靴子 (BOOTS) ---
+  boots:
+        normal:
+          '0': { chance: 0.5, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: LEATHER_BOOTS, meta: { enchants: { minecraft:feather_falling: 1 } } } }
+          '1': { chance: 0.4, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: CHAINMAIL_BOOTS } }
+        middle:
+          '0': { chance: 0.5, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_BOOTS, meta: { enchants: { minecraft:feather_falling: 2 } } } }
+        op:
+          '0': { chance: 0.4, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: DIAMOND_BOOTS, meta: { enchants: { minecraft:protection: 3, minecraft:feather_falling: 4 } } } }
   normal-chest:
     '0':
       min-amount: 1
