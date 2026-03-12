@@ -5,6 +5,7 @@ import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
 import com.destroystokyo.paper.event.player.PlayerSetSpawnEvent;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import io.papermc.paper.event.player.PlayerPickItemEvent;
+import jdd.skyWar.GameConfig.PluginConfigManager;
 import jdd.skyWar.Message;
 import jdd.skyWar.PlayerUtils;
 import jdd.skyWar.GameConfig.KillMessagesConfig;
@@ -15,27 +16,32 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.GameMode;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Sound;
+import org.bukkit.*;
 import org.bukkit.damage.DamageType;
+import org.bukkit.entity.Creeper;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.event.server.BroadcastMessageEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.scoreboard.Objective;
 import org.bukkit.util.Vector;
 
 import java.util.Objects;
+
+import static org.bukkit.Bukkit.getLogger;
+import static org.bukkit.Bukkit.getServer;
 
 public class GameListeners implements Listener {
 
@@ -50,7 +56,20 @@ public class GameListeners implements Listener {
     public void onTeleport(PlayerTeleportEvent event){
         if (gameManager.hasActiveSession(event.getPlayer()) && event.getTo().getWorld() != gameManager.getPlayerSession(event.getPlayer()).getGame().getMap().getBukkitWorld()) {
             event.setCancelled(true);
-            Message.send(event.getPlayer(),"<red>Teleport canceled: Cannot teleport out of the game world");
+            Message.send(event.getPlayer(),"<red>不能传送到游戏之外的世界");
+        }
+        Player player = event.getPlayer();
+        String targetWorld = event.getTo().getWorld().getName();
+        if (targetWorld.equals("world")){
+            ItemStack compass = new ItemStack(Material.COMPASS);
+            ItemMeta meta = compass.getItemMeta();
+            if (meta != null) {
+                meta.setDisplayName("§b§l空岛战争");
+                compass.setItemMeta(meta);
+            }
+            if (!player.getInventory().contains(Material.COMPASS)) {
+                player.getInventory().addItem(compass);
+            }
         }
     }
 
@@ -98,6 +117,14 @@ public class GameListeners implements Listener {
         }
     }
 
+    // 辅助方法：判断两个玩家是否属于同一个游戏上下文
+    private boolean isSameContext(Player observer, java.util.UUID targetUUID) {
+        // 这里调用你的游戏管理类，获取玩家所在的 Game 实例
+        // Game observerGame = GameManager.getGame(observer);
+        // Game targetGame = GameManager.getGame(targetUUID);
+        // return observerGame == targetGame;
+        return true; // 替换为你的判断逻辑
+    }
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event){
         Player player = event.getPlayer();
@@ -121,25 +148,23 @@ public class GameListeners implements Listener {
                     gameManager.getPlayerSession(player.getKiller()).addKill();
 
                     String key = "default";
-                    if (!Objects.equals(key, "null"))
+                    if (!Objects.equals(key, "null")) {
                         game.broadcastMessage(KillMessagesConfig.getMessage(key, killer.getName(), player.getName()));
-                    else
+                    }
+                    else {
                         game.broadcastMessage(Objects.requireNonNullElse(event.deathMessage(), Component.empty()).color(NamedTextColor.GRAY));
-
+                    }
                     PlayerUtils.addXp(killer, game.getGameConfiguration().getXpPerKill(), Message.KILL_XP_GAINED);
-                } else
-                    game.broadcastMessage(event.deathMessage());
-                    game.broadcastMessage(Message.KILL_MESSAGE.setPlaceholders(
-                            Placeholder.unparsed("killer", killer.getName()),
-                            Placeholder.unparsed("target", player.getName())
-                    ));
+                } else {
+                    game.broadcastMessage(Component.text("§7[!] §f玩家 §e" + player.getName() + " §7不小心跌入了无尽虚空。"));
                 }
-                game.playerDie(player);
-
+                    game.playerDie(player);
+                }
             event.deathMessage(Component.empty());
             }else
                 event.setCancelled(true);
         }
+
     @EventHandler
     public void onPlayerRespawn(PlayerRespawnEvent event){
         Player player = event.getPlayer();
@@ -148,11 +173,27 @@ public class GameListeners implements Listener {
             event.setRespawnLocation(gameManager.getPlayerSession(player).getGame().getMap().getSpectatorLocation());
         }
     }
+    @EventHandler
+    public void onPlayerJoin(org.bukkit.event.player.PlayerJoinEvent event) {
+
+        Player player = event.getPlayer();
+        player.teleport(PluginConfigManager.getLobbyLocation());
+        ItemStack compass = new ItemStack(Material.COMPASS);
+        ItemMeta meta = compass.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName("§b§l空岛战争");
+            compass.setItemMeta(meta);
+        }
+
+        // 给玩家（你可以根据需要判断是否已经有这个指南针）
+        if (!player.getInventory().contains(Material.COMPASS)) {
+            player.getInventory().addItem(compass);
+        }
+    }
 
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event){
         Player player = event.getPlayer();
-
         if (gameManager.hasActiveSession(player)){
             if (!gameManager.getPlayerSession(player).getGame().isActive())
                 event.setCancelled(true);
@@ -162,23 +203,42 @@ public class GameListeners implements Listener {
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent event){
         Player player = event.getPlayer();
-
         if (gameManager.hasActiveSession(player)){
             if (!gameManager.getPlayerSession(player).getGame().isActive())
                 event.setCancelled(true);
         }
     }
+    @EventHandler
+    public void onCreeperSpawn(CreatureSpawnEvent event) {
+        if (event.getEntity() instanceof Creeper creeper) {
+                creeper.ignite();
+                creeper.setExplosionRadius(5);
+                creeper.setMaxFuseTicks(25); // 设置倒计时（20 tick = 1秒）
 
+        }
+    }
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event){
+        Action action = event.getAction();
+        if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
+            Player player = event.getPlayer();
+            ItemStack item = event.getItem();
+            if (item != null && item.getType() == Material.COMPASS) {
+                ItemMeta meta = item.getItemMeta();
+                if (meta != null && meta.hasDisplayName() && meta.getDisplayName().equals("§b§l空岛战争")) {
+                    getServer().dispatchCommand(getServer().getConsoleSender(), "dm open skybattle " + player.getName());
+                    event.setCancelled(true);
+                    return ;
+                }
+            }
+        }
         Player player = event.getPlayer();
-
         if (!gameManager.hasActiveSession(player))
             return;
-
         Game game = gameManager.getPlayerSession(player).getGame();
         if (!game.isActive() || game.isSpectator(player))
             event.setCancelled(true);
+
     }
 
     @EventHandler
@@ -290,5 +350,4 @@ public class GameListeners implements Listener {
         if (gameManager.hasActiveSession(event.getPlayer()))
             event.setCancelled(true);
     }
-
 }

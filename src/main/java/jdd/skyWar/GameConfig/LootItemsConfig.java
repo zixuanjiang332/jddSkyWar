@@ -35,7 +35,9 @@ public class LootItemsConfig {
         }
         load();
     }
-
+    public static FileConfiguration getConfig(){
+        return config;
+    }
     public static void setLootItems(Inventory inventory, boolean isOPChestLoot){
         String path = "loot-items.normal-chest";
         if (isOPChestLoot)

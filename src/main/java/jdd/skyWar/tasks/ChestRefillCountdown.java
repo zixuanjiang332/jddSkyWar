@@ -28,7 +28,7 @@ public class ChestRefillCountdown extends BukkitRunnable {
             game.updateScoreboardChestRefill();
 
             if (secondsLeft == 0){
-                game.getChestManager().resetChests();
+                game.getChestManager().fillAllChestsOnStart();
                 game.broadcastTitle(MiniMessage.miniMessage().deserialize(Message.CHEST_REFILLED.text()),
                         Component.empty(), null);
                 secondsLeft = REFILL_TIME;

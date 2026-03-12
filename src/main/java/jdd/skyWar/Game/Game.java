@@ -16,6 +16,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scoreboard.*;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
@@ -86,19 +87,20 @@ public class Game {
             SkyWar.getInstance().getLogger().warning("%s没有足够的人数, 地图: %s".formatted(map.getName(), gameConfiguration.getName()));
 
         spawnCages();
+
     }
 
 
     public void playerJoin(Player player){
-
+        player.showPlayer(SkyWar.getInstance(), player);
         if (hasStarted()){
             if (isActive())
-                Message.send(player, "<gray>This game already started");
+                Message.send(player, "<gray>游戏已开始");
             else
-                Message.send(player, "<gray>This game already ended");
+                Message.send(player, "<gray>游戏已结束");
             return;
         }
-        Message.send(player, "<gray>Joined %s".formatted(id));
+        Message.send(player, "<gray>加入 %s".formatted(id));
 
         PlayerUtils.refreshPlayer(player);
         PlayerSession session = gameManager.createPlayerSession(player, this);
@@ -108,8 +110,6 @@ public class Game {
         assignTeam(player);
         teleportToTeamSpawnLocation(player);
         gameScoreboard.createScoreboard(player);
-
-//        broadcastMessage("<gold>%s<gray> joined the game <darK_gray>[<gray>%s<dark_gray>]".formatted(player.getName(), getPlayerCount() + "/" + maxPlayers));
         broadcastMessage(Message.PLAYER_JOINED_GAME.setPlaceholders(
                 Placeholder.unparsed("player", player.getName()),
                 Placeholder.unparsed("player-count", String.valueOf(getPlayerCount())),
@@ -118,6 +118,7 @@ public class Game {
         if (isWaiting()){
             if (getPlayerCount()==minPlayers){
                 setGameState(GameState.STARTING);
+                setupHealthDisplay();
             }
             if (getPlayerCount()==maxPlayers){
                 setGameState(GameState.STARTING);
@@ -128,13 +129,12 @@ public class Game {
     }
 
     public void playerLeave(Player player){
-
         showSpectators(player);
+        player.showPlayer(SkyWar.getInstance(), player);
         if (!hasStarted()){
             getTeam(player).removePlayer(player);
             gamePlayers.remove(player);
             alivePlayers.remove(player);
-//            broadcastMessage("<gold>%s<gray> left the game <darK_gray>[<gray>%s<dark_gray>]".formatted(player.getName(), getPlayerCount() + "/" + maxPlayers));
             broadcastMessage(Message.PLAYER_LEFT_GAME.setPlaceholders(
                     Placeholder.unparsed("player", player.getName()),
                     Placeholder.unparsed("player-count", String.valueOf(getPlayerCount())),
@@ -210,6 +210,19 @@ public class Game {
     public void updateScoreboardStartCountdown(){
         getInGamePlayers().forEach(gameScoreboard::updateStartCountdown);
     }
+    public void setupHealthDisplay() {
+        ScoreboardManager manager = Bukkit.getScoreboardManager();
+        Scoreboard board = manager.getMainScoreboard();
+
+        // 如果已经存在该目标，先移除
+        if (board.getObjective("showHealth") != null) {
+            board.getObjective("showHealth").unregister();
+        }
+
+        // 创建计分板目标：类型为 Health，显示在名称下方 (BELOW_NAME)
+        Objective healthObjective = board.registerNewObjective("showHealth", Criteria.HEALTH, "§c❤");
+        healthObjective.setDisplaySlot(DisplaySlot.BELOW_NAME);
+    }
 
     public boolean isAlive(Player player){
         return alivePlayers.contains(player);
@@ -269,7 +282,7 @@ public class Game {
         this.gameState = newState;
 
         if (before == GameState.STARTING && newState == GameState.WAITING ) {
-            broadcastMessage("<gray>Not enough players to start");
+            broadcastMessage("<gray>没有足够的玩家开始游戏");
             startCountdown.setTime(40);
         }
 
@@ -287,13 +300,10 @@ public class Game {
             }
             case ENDED -> {
                 new EndCountdown(this).runTaskTimer(SkyWar.getInstance(), 0, 20);
-
-                // players who lost
                 Set<Player> lost = new HashSet<>();
                 getGameTeams().forEach(team -> {if (team!=getTeamWon()) lost.addAll(team.getTeamPlayers());});
                 lost.retainAll(spectators);
 
-                // spectators that were not a part of the game
                 Set<Player> others = new HashSet<>(spectators);
 
                 others.removeAll(lost);
@@ -302,7 +312,6 @@ public class Game {
                 broadcastTitle(mm.deserialize(Message.VICTORY_TITLE.text()), mm.deserialize(Message.VICTORY_SUBTITLE.text()), getTeamWon().getTeamPlayers());
                 broadcastTitle(mm.deserialize(Message.GAME_ENDED_TITLE.text()), mm.deserialize(Message.GAME_ENDED_SUBTITLE.text()), others);
                 broadcastTitle(mm.deserialize(Message.LOST_TITLE.text()), mm.deserialize(Message.LOST_SUBTITLE.text()), lost);
-
 
                 getInGamePlayers().forEach(gameScoreboard::removeScoreboard);
 
@@ -344,7 +353,7 @@ public class Game {
         List<GameTeam> teams = gameTeams.stream().filter(team -> team.getPlayerCount()< gameConfiguration.getTeamSize()).toList();
         if (teams.isEmpty()) {
             playerLeave(player);
-            Message.send(player, "<red>You were kicked: not enough teams to join");
+            Message.send(player, "<red>你被踢出了: 没有足够的队伍去加入！");
         } else
             teams.getFirst().addPlayer(player);
     }

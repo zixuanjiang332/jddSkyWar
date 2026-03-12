@@ -26,11 +26,11 @@ lobby-settings:
   lobby-location:
     ==: org.bukkit.Location
     world: world
-    x: 0.0
-    y: 100.0
-    z: 0.0
+    x: -2.49
+    y: 65.5
+    z: 0.448
     pitch: 0.0
-    yaw: 0.0
+    yaw: -90.0
 
 # The block material used for cages. Must be a valid Material enum name from:
 # https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html

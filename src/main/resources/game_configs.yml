@@ -1,7 +1,7 @@
 game-config:
   MODEL1:
     ==: jdd.skyWar.Game.GameConfiguration
-    max-teams: 10
+    max-teams: 12
     min-teams: 2
     team-size: 1
     max-armor-normal-chest: 20

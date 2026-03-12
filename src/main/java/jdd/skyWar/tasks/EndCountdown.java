@@ -7,7 +7,7 @@ public class EndCountdown extends BukkitRunnable {
 
     private final Game game;
 
-    int timeleft = 15;
+    int timeleft = 5;
     public EndCountdown(Game game) {
         this.game = game;
     }
@@ -18,6 +18,10 @@ public class EndCountdown extends BukkitRunnable {
             game.deleteGame();
             cancel();
             return;
+        }
+        String message = "§c游戏结束倒计时: §e" + timeleft + " 秒";
+        for (org.bukkit.entity.Player player : game.getInGamePlayers()) {
+            player.sendActionBar(net.kyori.adventure.text.Component.text(message));
         }
         timeleft--;
     }

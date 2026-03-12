@@ -16,18 +16,34 @@ public class GameJoinHandler {
 
         HashMap<String, Game> games = gameManager.getGames();
         if (!games.isEmpty()) {
+            boolean isFree = false;
             for (Game game : games.values()) {
                 if (gameSettings == game.getGameConfiguration() && game.getPlayerCount() < game.getMaxPlayers() && !game.hasStarted()) {
+                    isFree = true;
                     game.playerJoin(player);
                     return;
                 }
             }
+                if (!isFree) {
+                    Game newgame = gameManager.createGame(gameSettings);
+                    List<String> maps = GameManager.getValidMaps(gameSettings.getAllowedMapIDs());
+                    if (maps.isEmpty()) {
+                        Message.send(player, "<red>没有有效的地图");
+                        return;
+                    }
+                    if (newgame != null) {
+                        newgame.playerJoin(player);
+                        return;
+                    }
+
+                }
+
         }
         else {
             Game game = gameManager.createGame(gameSettings);
             List<String> maps = GameManager.getValidMaps(gameSettings.getAllowedMapIDs());
             if (maps.isEmpty()){
-                Message.send(player, "<red>No maps available");
+                Message.send(player, "<red>没有有效的地图");
                 return;
             }
 
@@ -37,12 +53,12 @@ public class GameJoinHandler {
             }
         }
 
-        Message.send(player, "<red>Could not find a game to join");
+        Message.send(player, "<red>无法找到一个游戏去加入");
     }
 
     public static void joinGame(Player player, String id, GameManager gameManager){
         if (!gameManager.getGames().containsKey(id)){
-            Message.send(player, "<red>This game does not exist");
+            Message.send(player, "<red>这个游戏不存在");
             return;
         }
         Game game = gameManager.getGames().get(id);

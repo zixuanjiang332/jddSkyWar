@@ -1,6 +1,6 @@
 default:
   display-name: "<gold>默认击杀信息"
-  message: "<red><target> <gray>was killed by <blue><killer>"
+  message: "<red><victim> <gray>was killed by <blue><killer>"
   material: IRON_SWORD
 
 bloodlust:

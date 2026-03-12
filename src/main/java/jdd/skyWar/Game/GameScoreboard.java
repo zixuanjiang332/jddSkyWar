@@ -7,10 +7,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
-import org.bukkit.scoreboard.DisplaySlot;
-import org.bukkit.scoreboard.Objective;
-import org.bukkit.scoreboard.Scoreboard;
-import org.bukkit.scoreboard.Team;
+import org.bukkit.scoreboard.*;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -38,10 +35,10 @@ public class GameScoreboard {
 
         Scoreboard scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
         Objective objective = scoreboard.registerNewObjective(SkyWar.getInstance().getName(), "dummy");
-
+        Objective healthObj = scoreboard.registerNewObjective("health_display", Criteria.HEALTH, Component.text("❤", NamedTextColor.RED));
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
         objective.displayName(Component.text("空岛战争", NamedTextColor.GOLD, TextDecoration.BOLD));
-
+        healthObj.setDisplaySlot(DisplaySlot.BELOW_NAME);
 
         Team countdown = scoreboard.registerNewTeam("countdown");
 
@@ -59,7 +56,7 @@ public class GameScoreboard {
         Team playerCount = scoreboard.registerNewTeam("playerCount");
 
         playerCount.addEntry(ChatColor.DARK_AQUA.toString());
-        playerCount.prefix(Component.text("Players: "));
+        playerCount.prefix(Component.text("玩家: "));
         playerCount.suffix(Component.text(game.getAlivePlayers().size() + "/" + game.getMaxPlayers()));
 
         objective.getScore(ChatColor.DARK_AQUA.toString()).setScore(5);
@@ -67,7 +64,7 @@ public class GameScoreboard {
         Team config = scoreboard.registerNewTeam("Config");
 
         config.addEntry(ChatColor.YELLOW.toString());
-        config.prefix(Component.text("Config: "));
+        config.prefix(Component.text("模式: "));
         config.suffix(Component.text(game.getGameConfiguration().getName()));
 
         objective.getScore(ChatColor.YELLOW.toString()).setScore(0);
@@ -75,7 +72,7 @@ public class GameScoreboard {
         Team map = scoreboard.registerNewTeam("Map");
 
         map.addEntry(ChatColor.RED.toString());
-        map.prefix(Component.text("Map: "));
+        map.prefix(Component.text("地图: "));
         map.suffix(Component.text(game.getMap().getName()));
 
         objective.getScore(ChatColor.RED.toString()).setScore(1);
@@ -84,12 +81,13 @@ public class GameScoreboard {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
         objective.getScore("§7" + formatter.format(dateTime) + "  §8" + game.getId()).setScore(11);
-
         objective.getScore(ChatColor.DARK_GREEN + " ").setScore(4);
         objective.getScore(ChatColor.DARK_PURPLE + " ").setScore(9);
         objective.getScore(ChatColor.DARK_GRAY + " ").setScore(7);
-
         player.setScoreboard(scoreboard);
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            onlinePlayer.setHealth(player.getHealth());
+        }
     }
 
     public void updateKills(Player player){
@@ -133,10 +131,10 @@ public class GameScoreboard {
         Team countdown = scoreboard.getTeam("countdown");
         if (countdown != null) {
             if (game.isWaiting()) {
-                countdown.prefix(Component.text("Waiting for players", NamedTextColor.DARK_GRAY));
+                countdown.prefix(Component.text("等待玩家中", NamedTextColor.DARK_GRAY));
                 countdown.suffix(Component.empty());
             } else {
-                countdown.prefix(Component.text("Starting in: ", NamedTextColor.GREEN));
+                countdown.prefix(Component.text("开始于: ", NamedTextColor.GREEN));
                 countdown.suffix(Component.text(game.getStartCountdown().getTime() + "s", NamedTextColor.GREEN));
             }
         }
@@ -180,7 +178,7 @@ public class GameScoreboard {
         Team playersLeft = scoreboard.registerNewTeam("playersLeft");
 
         playersLeft.addEntry(ChatColor.DARK_AQUA.toString());
-        playersLeft.prefix(Component.text("Players left: "));
+        playersLeft.prefix(Component.text("剩余玩家: "));
         playersLeft.suffix(Component.text(game.getAlivePlayers().size()));
 
         objective.getScore(ChatColor.DARK_AQUA.toString()).setScore(5);
@@ -190,7 +188,7 @@ public class GameScoreboard {
             Team teamsLeft = scoreboard.registerNewTeam("teamsLeft");
 
             teamsLeft.addEntry(ChatColor.BLUE.toString());
-            teamsLeft.prefix(Component.text("Teams left: "));
+            teamsLeft.prefix(Component.text("剩余队伍: "));
             teamsLeft.suffix(Component.text(game.getAliveTeams().size()));
 
             objective.getScore(ChatColor.BLUE.toString()).setScore(6);
@@ -199,7 +197,7 @@ public class GameScoreboard {
         Team chestRefill = scoreboard.registerNewTeam("chestRefill");
 
         chestRefill.addEntry(ChatColor.DARK_BLUE.toString());
-        chestRefill.prefix(Component.text("Chest refill: "));
+        chestRefill.prefix(Component.text("箱子重新填充倒计时: "));
         chestRefill.suffix(Component.text(game.getChestRefillCountdown().getTimeLeftFormatted(), NamedTextColor.GREEN));
 
         objective.getScore(ChatColor.DARK_BLUE.toString()).setScore(8);

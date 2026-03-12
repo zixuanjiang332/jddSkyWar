@@ -12,6 +12,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 
 public class LobbyListeners implements Listener {
@@ -44,6 +45,15 @@ public class LobbyListeners implements Listener {
     @EventHandler
     public void onItemPick(PlayerPickItemEvent event){
         World world = event.getPlayer().getWorld();
+        if (world == PluginConfigManager.getLobbyLocation().getWorld()){
+            if (!PluginConfigManager.getCanPickUpItemsInLobby())
+                event.setCancelled(true);
+        }
+    }
+    @EventHandler
+    //写一个不让饱食度下降的功能
+    public void onFoodChange(FoodLevelChangeEvent event) {
+        World world = event.getEntity().getWorld();
         if (world == PluginConfigManager.getLobbyLocation().getWorld()){
             if (!PluginConfigManager.getCanPickUpItemsInLobby())
                 event.setCancelled(true);
