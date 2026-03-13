@@ -12,25 +12,22 @@ import jdd.skyWar.GameConfig.KillMessagesConfig;
 import jdd.skyWar.GameConfig.PlayerConfig;
 import jdd.skyWar.Game.*;
 import jdd.skyWar.SkyWar;
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.*;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.type.TNT;
 import org.bukkit.damage.DamageType;
-import org.bukkit.entity.Creeper;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
-import org.bukkit.event.entity.CreatureSpawnEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.entity.*;
 import org.bukkit.event.player.*;
 import org.bukkit.event.server.BroadcastMessageEvent;
 import org.bukkit.inventory.ItemStack;
@@ -39,6 +36,7 @@ import org.bukkit.scoreboard.Objective;
 import org.bukkit.util.Vector;
 
 import java.util.Objects;
+import java.util.Set;
 
 import static org.bukkit.Bukkit.getLogger;
 import static org.bukkit.Bukkit.getServer;
@@ -51,7 +49,41 @@ public class GameListeners implements Listener {
     public GameListeners(GameManager gameManager) {
         this.gameManager = gameManager;
     }
+    @EventHandler
+    public void onPlayerChat(AsyncChatEvent event) {
+        Player player = event.getPlayer();
+        Set<Audience> recipients = event.viewers();
 
+        if (gameManager.hasActiveSession(player)){
+            for (Player other : Bukkit.getOnlinePlayers()) {
+                if (player.equals(other)) continue;
+                if (!gameManager.hasActiveSession( other)){
+                    recipients.remove( other);
+                }
+                else{
+                    String otherId=gameManager.getPlayerSessions().get(other).getGame().getId();
+                    String thisId=gameManager.getPlayerSessions().get(player).getGame().getId();
+                    if (!otherId.equals(thisId)){
+                        recipients.remove( other);
+                    }
+                    else{
+                        recipients.add( other);
+                    }
+                }
+            }
+        }
+        else{
+            for (Player other : Bukkit.getOnlinePlayers()) {
+                if (player.equals(other)) continue;
+                if (gameManager.hasActiveSession(other)){
+                    recipients.remove( other);
+                }
+                else{
+                    recipients.add( other);
+                }
+            }
+        }
+    }
     @EventHandler
     public void onTeleport(PlayerTeleportEvent event){
         if (gameManager.hasActiveSession(event.getPlayer()) && event.getTo().getWorld() != gameManager.getPlayerSession(event.getPlayer()).getGame().getMap().getBukkitWorld()) {
@@ -75,6 +107,7 @@ public class GameListeners implements Listener {
 
     @EventHandler
     public void onPlayerLeave(PlayerQuitEvent event){
+        event.setQuitMessage(null);
         Player player = event.getPlayer();
         if (gameManager.hasActiveSession(player) && gameManager.getPlayerSession(player).getGame().isAlive(player)){
             gameManager.getPlayerSession(player).getGame().playerLeave(player);
@@ -92,7 +125,7 @@ public class GameListeners implements Listener {
                         player.damage(0.0001);
                     Vector velocity = event.getEntity().getVelocity();
                     velocity = velocity.multiply(-0.3);
-                    player.knockback(0.5, velocity.getX(), velocity.getZ());
+                    player.knockback(0.25, velocity.getX(), velocity.getZ());
                 } else if (event.getEntity().getType() == EntityType.ARROW) {
                     if (event.getEntity().getShooter() instanceof Entity shooter)
                         if (shooter instanceof Player shooterPlayer)
@@ -141,6 +174,25 @@ public class GameListeners implements Listener {
                 PlayerConfig.addDeath(player, game.getGameConfiguration());
 
                 Player killer = player.getKiller();
+                EntityDamageEvent.DamageCause cause = player.getLastDamageCause().getCause();
+                if (cause == EntityDamageEvent.DamageCause.LAVA) {
+                    game.broadcastMessage(Component.text("§7[!] §f玩家 §e" + player.getName() + " §7想要在岩浆里游泳。"));
+                    game.playerDie(player);
+                    event.deathMessage(Component.empty());
+                    return;
+                }
+                if (cause==EntityDamageEvent.DamageCause.FALL){
+                    game.broadcastMessage(Component.text("§7[!] §f玩家 §e" + player.getName() + " §7死于意外。"));
+                    game.playerDie(player);
+                    event.deathMessage(Component.empty());
+                    return;
+                }
+                if (cause==EntityDamageEvent.DamageCause.FIRE){
+                    game.broadcastMessage(Component.text("§7[!] §f玩家 §e" + player.getName() + " §7感到很热情。"));
+                    game.playerDie(player);
+                    event.deathMessage(Component.empty());
+                    return;
+                }
                 if (killer!=null){
                     PlayerConfig.addKill(killer, game.getGameConfiguration());
                     game.addKill(killer);
@@ -175,8 +227,11 @@ public class GameListeners implements Listener {
     }
     @EventHandler
     public void onPlayerJoin(org.bukkit.event.player.PlayerJoinEvent event) {
-
+        event.setJoinMessage(null);
         Player player = event.getPlayer();
+        if (gameManager.hasActiveSession(event.getPlayer())){
+            gameManager.getPlayerSession( player).getGame().playerLeave( player);
+        }
         player.teleport(PluginConfigManager.getLobbyLocation());
         ItemStack compass = new ItemStack(Material.COMPASS);
         ItemMeta meta = compass.getItemMeta();
@@ -188,6 +243,15 @@ public class GameListeners implements Listener {
         // 给玩家（你可以根据需要判断是否已经有这个指南针）
         if (!player.getInventory().contains(Material.COMPASS)) {
             player.getInventory().addItem(compass);
+        }
+        Player joiner = event.getPlayer();
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (online.equals(joiner)) continue;
+            // 如果对方在游戏里，而我在大厅，互相隐藏
+            if (gameManager.getPlayerSessions().containsKey( online)) {
+                joiner.hidePlayer(SkyWar.getInstance(), online);
+                online.hidePlayer(SkyWar.getInstance(), joiner);
+            }
         }
     }
 
@@ -203,6 +267,14 @@ public class GameListeners implements Listener {
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent event){
         Player player = event.getPlayer();
+        if(event.getBlockPlaced().getType()==Material.TNT){
+            Block block = event.getBlockPlaced();
+            block.setType(Material.AIR);
+            Location spawnLoc = block.getLocation().add(0.5, 0.1, 0.5);
+            TNTPrimed tnt = block.getWorld().spawn(spawnLoc, TNTPrimed.class);
+            tnt.setFuseTicks(40);
+            tnt.setYield(3.5F);
+        }
         if (gameManager.hasActiveSession(player)){
             if (!gameManager.getPlayerSession(player).getGame().isActive())
                 event.setCancelled(true);
@@ -213,8 +285,7 @@ public class GameListeners implements Listener {
         if (event.getEntity() instanceof Creeper creeper) {
                 creeper.ignite();
                 creeper.setExplosionRadius(5);
-                creeper.setMaxFuseTicks(25); // 设置倒计时（20 tick = 1秒）
-
+                creeper.setMaxFuseTicks(25);
         }
     }
     @EventHandler

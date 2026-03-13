@@ -86,7 +86,7 @@ public class GameScoreboard {
         objective.getScore(ChatColor.DARK_GRAY + " ").setScore(7);
         player.setScoreboard(scoreboard);
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-            onlinePlayer.setHealth(player.getHealth());
+            onlinePlayer.setHealth(onlinePlayer.getHealth());
         }
     }
 

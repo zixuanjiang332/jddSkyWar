@@ -89,7 +89,42 @@ public class Game {
         spawnCages();
 
     }
-
+    public  void updateVisibility(Player player) {
+        if (gameManager.hasActiveSession(player)){
+            for (Player other : Bukkit.getOnlinePlayers()) {
+                if (player.equals(other)) continue;
+                if (!gameManager.hasActiveSession( other)){
+                    player.hidePlayer(SkyWar.getInstance(), other);
+                    other.hidePlayer(SkyWar.getInstance(), player);
+                }
+                else{
+                    String otherId=gameManager.getPlayerSessions().get(other).getGame().getId();
+                    String thisId=gameManager.getPlayerSessions().get(player).getGame().getId();
+                    if (!otherId.equals(thisId)){
+                        player.hidePlayer(SkyWar.getInstance(), other);
+                        other.hidePlayer(SkyWar.getInstance(), player);
+                    }
+                    else{
+                        player.showPlayer(SkyWar.getInstance(), other);
+                        other.showPlayer(SkyWar.getInstance(), player);
+                    }
+                }
+            }
+        }
+        else{
+            for (Player other : Bukkit.getOnlinePlayers()) {
+                if (player.equals(other)) continue;
+                if (gameManager.hasActiveSession(other)){
+                    player.hidePlayer(SkyWar.getInstance(), other);
+                    other.hidePlayer(SkyWar.getInstance(), player);
+                }
+                else{
+                    player.showPlayer(SkyWar.getInstance(), other);
+                    other.showPlayer(SkyWar.getInstance(), player);
+                }
+            }
+        }
+    }
 
     public void playerJoin(Player player){
         player.showPlayer(SkyWar.getInstance(), player);
@@ -126,6 +161,7 @@ public class Game {
             }
         }
         updateScoreboardPlayerCount();
+        updateVisibility(player);
     }
 
     public void playerLeave(Player player){
@@ -169,6 +205,7 @@ public class Game {
         if (getPlayerCount()==0) {
             deleteGame();
         }
+        updateVisibility(player);
     }
 
     public void playerDie(Player player){

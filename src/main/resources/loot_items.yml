@@ -31,12 +31,12 @@ loot-items:
     # --- 护甲类 (高防御起步) ---
   helmet:
       normal:
-        '0': { chance: 0.6, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: CHAINMAIL_HELMET, meta: { ==: ItemMeta, meta-type: UNSPECIFIC, enchants: { minecraft:protection: 1 } } } }
-        '1': { chance: 0.4, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_HELMET } }
+        '0': { chance: 0.6, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: CHAINMAIL_HELMET, meta: { ==: ItemMeta, meta-type: UNSPECIFIC, enchants: { minecraft:protection: 2 } } } }
+        '1': { chance: 0.4, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_HELMET, meta: { ==: ItemMeta, meta-type: UNSPECIFIC, enchants: { minecraft:protection: 2 } } } }
         '2': { chance: 0.1, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: GOLDEN_HELMET, meta: { ==: ItemMeta, meta-type: UNSPECIFIC, enchants: { minecraft:protection: 4 } }} }
       middle:
-        '0': { chance: 0.5, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_HELMET, meta: { ==: ItemMeta, meta-type: UNSPECIFIC, enchants: { minecraft:protection: 2 } } } }
-        '1': { chance: 0.3, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: DIAMOND_HELMET,meta: { ==: ItemMeta, meta-type: UNSPECIFIC, enchants: { minecraft:protection: 1 } } } }
+        '0': { chance: 0.5, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: IRON_HELMET, meta: { ==: ItemMeta, meta-type: UNSPECIFIC, enchants: { minecraft:protection: 3 } } } }
+        '1': { chance: 0.3, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: DIAMOND_HELMET,meta: { ==: ItemMeta, meta-type: UNSPECIFIC, enchants: { minecraft:protection: 2 } } } }
       op:
         '0': { chance: 0.4, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: DIAMOND_HELMET, meta: { ==: ItemMeta, meta-type: UNSPECIFIC, enchants: { minecraft:protection: 2 } } } }
         '1': { chance: 0.1, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: NETHERITE_HELMET, meta: { ==: ItemMeta, meta-type: UNSPECIFIC, enchants: { minecraft:protection: 2 } } } }
@@ -79,19 +79,13 @@ loot-items:
         '1': { chance: 0.1, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: NETHERITE_BOOTS, meta: { ==: ItemMeta, meta-type: UNSPECIFIC, enchants: { minecraft:feather_falling: 2, minecraft:protection: 4 } } } }
   blocks:
     normal:
-      '0': { chance: 0.5, min-amount: 8, max-amount: 20, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: COBBLESTONE } }
-      '1': { chance: 0.4, min-amount: 8, max-amount: 20, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: OAK_PLANKS } }
-      '2': { chance: 0.3, min-amount: 8, max-amount: 20, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: WHITE_WOOL } }
-      '3': { chance: 0.1, min-amount: 8, max-amount: 20, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: GLASS } }
+      '0': { chance: 0.5, min-amount: 16, max-amount: 20, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: COBBLESTONE } }
+      '3': { chance: 0.1, min-amount: 16, max-amount: 20, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: GLASS } }
 
     middle:
       '0': { chance: 0.4, min-amount: 16, max-amount: 30, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: STONE } }
       '1': { chance: 0.3, min-amount: 16, max-amount: 20, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: ANDESITE } }
-      '2': { chance: 0.2, min-amount: 16, max-amount: 20, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: DEEPSLATE_BRICKS } }
-      # 战术方块：史莱姆块（防掉落）
-      '3': { chance: 0.5, min-amount: 4, max-amount: 8, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: SLIME_BLOCK } }
-      # 战术方块：梯子（垂直机动）
-      '4': { chance: 0.2, min-amount: 8, max-amount: 16, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: LADDER } }
+      '2': { chance: 0.5, min-amount: 16, max-amount: 20, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: SLIME_BLOCK } }
 
     op:
       '0': { chance: 0.4, min-amount: 16, max-amount: 20, item-stack: { ==: org.bukkit.inventory.ItemStack, v: 4189, type: SMOOTH_STONE } }
@@ -183,16 +177,6 @@ loot-items:
               ==: ItemMeta
               meta-type: POTION
               potion-type: minecraft:strong_harming
-        '6':
-            chance: 0.7
-            item-stack:
-              ==: org.bukkit.inventory.ItemStack
-              v: 4189
-              type: POTION
-              meta:
-                ==: ItemMeta
-                meta-type: POTION
-                potion-type: minecraft:strength
         '7':
             chance: 0.8
             item-stack:
@@ -209,16 +193,6 @@ loot-items:
                 ==: org.bukkit.inventory.ItemStack
                 v: 4189
                 type: CREEPER_SPAWN_EGG
-        '9':
-              chance: 0.7
-              item-stack:
-                ==: org.bukkit.inventory.ItemStack
-                v: 4189
-                type: MACE
-                meta:
-                  ==: ItemMeta
-                  meta-type: UNSPECIFIC # 1.21 重锤
-                  enchants: { minecraft:density: 1 }
   normal-chest:
     '0':
       min-amount: 1

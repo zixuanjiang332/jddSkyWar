@@ -14,6 +14,9 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -47,9 +50,9 @@ public class ChestManager implements Listener {
             int toolCount=0;
             switch (cateGory) {
                 case "normal":
-                    randomCount = 8; armorCount = 3;blocksCount=4;toolCount=2;break;
+                    randomCount = 8; armorCount = 4;blocksCount=4;toolCount=2;break;
                 case "middle":
-                    randomCount = 7;armorCount = 6;blocksCount=5;toolCount=2;break;
+                    randomCount = 7;armorCount = 8;blocksCount=3;toolCount=3;break;
                 case "op":
                     randomCount = 7;armorCount = 2;blocksCount=3;toolCount=1;break;
             }
@@ -98,9 +101,24 @@ public class ChestManager implements Listener {
                     newitem=pullFromCategory("random", cateGory);
                     tryCount++;
                 }
+                if (newitem.getType() == Material.POTION ) {
+                    if (hasStrengthEffect(newitem)){
+                        PotionEffect strengthEffect = new PotionEffect(PotionEffectType.STRENGTH, 200, 0);
+                        PotionMeta potionMeta = (PotionMeta) newitem.getItemMeta();
+                        potionMeta.addCustomEffect(strengthEffect, true);
+                        newitem.setItemMeta(potionMeta);
+                    }
+                }
                 finalLoot.add(newitem);
             }
         return finalLoot;
+    }
+    public boolean hasStrengthEffect(ItemStack item) {
+        if (!(item.getItemMeta() instanceof PotionMeta)) return false;
+        PotionMeta meta = (PotionMeta) item.getItemMeta();
+        // 检查自定义效果
+        return meta.getCustomEffects().stream()
+                .anyMatch(e -> e.getType().equals(PotionEffectType.STRENGTH));
     }
     private boolean isDuplicate(ItemStack newItem, List<ItemStack> existingItems) {
         // 只有不可堆叠的物品（如弓、剑、药水）才参与去重逻辑
