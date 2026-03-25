@@ -172,7 +172,6 @@ public class GameListeners implements Listener {
 
             if (game.isActive()){
                 PlayerConfig.addDeath(player, game.getGameConfiguration());
-
                 Player killer = player.getKiller();
                 EntityDamageEvent.DamageCause cause = player.getLastDamageCause().getCause();
                 if (cause == EntityDamageEvent.DamageCause.LAVA) {

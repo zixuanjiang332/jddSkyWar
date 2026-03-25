@@ -80,9 +80,6 @@ public class Game {
             teamSpawnLocations.put(gameTeams.stream().toList().get(x),map.getTeamSpawnLocations().get(x));
 
         startCountdown.runTaskTimer(SkyWar.getInstance(), 0, 20);
-
-        Bukkit.getServer().getPluginManager().registerEvents(this.chestManager, SkyWar.getInstance());
-
         if (map.getTeamSpawnLocations().size()<gameTeams.size())
             SkyWar.getInstance().getLogger().warning("%s没有足够的人数, 地图: %s".formatted(map.getName(), gameConfiguration.getName()));
 
